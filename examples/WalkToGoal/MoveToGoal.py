@@ -48,16 +48,23 @@ class MoveToGoal(Agent):
         self.episodes += 1
 
     def add_observations(self):
-        for body_part in self.bodyParts:
-            self.add_observation(body_part.transform.position)
-            self.add_observation(body_part.Rigidbody.velocity)
-            self.add_observation(body_part.Rigidbody.angular_velocity)
-            self.add_observation(body_part.transform.quaternion)
+        torso = self.hip
 
-            if body_part in self.servos:
-                self.add_observation(body_part.ServoController.get_target_angle())
+        # Main body state
+        # self.add_observation(torso.Rigidbody.velocity)
+        self.add_observation(torso.Rigidbody.angular_velocity)
+        self.add_observation(torso.transform.quaternion)
 
-        self.add_observation(self.goal.transform.position)
+        # Joint state
+        for servo in self.servos:
+            self.add_observation(servo.ServoController.get_current_angle())
+            self.add_observation(servo.ServoController.get_target_angle())
+
+        # Foot contact
+        for foot in self.feets:
+            self.add_observation(
+                float(foot.BoxCollider.enter or foot.BoxCollider.stay)
+            )
 
     def move(self, actions, dt):
         for i, servo in enumerate(self.servos):
