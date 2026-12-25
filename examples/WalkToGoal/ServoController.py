@@ -62,7 +62,7 @@ class ServoController(Component):
         if abs(error) < 0.3 and abs(angular_velocity) < 0.2:
             torque = 0
 
-        rb.apply_angular_impulse(torque * dt * axis)
+        self.parent.Rigidbody.apply_angular_impulse(torque * dt * axis)
 
     def clamp_rotation(self):
         self.parent.transform.quaternion = max(min(self.parent.transform.quaternion.to_euler(), self.max_rotation), -self.max_rotation)
@@ -71,10 +71,6 @@ class ServoController(Component):
         self.parent.Rigidbody.angular_velocity.z = max(min(self.parent.Rigidbody.angular_velocity.z, self.max_speed),
                                                        -self.max_speed)
 
-    def apply_angular_impulse(self, impulse: Vector3):
-        rb = self.parent.Rigidbody
-        delta_w = rb.Iinv_world() @ impulse.to_np()
-        rb.angular_velocity += Vector3.from_np(delta_w)
 
     def PhysicsUpdate(self, dt):
         self.fix(dt)
