@@ -1,6 +1,7 @@
 from bereshit.addons.PPO import Config, Academy
 from bereshit import GameObject, Vector3, Core, Camera, BoxCollider, Rigidbody, FixedJoint
 from bereshit.addons.essentials import FPS_cam, CamController, Servo
+from bereshit.addons.essentials.pca9685 import pca9685
 from bereshit.addons.PPO.essentials import Goal, Wall
 from MoveToGoal import MoveToGoal
 from bereshit.addons.PPO.essentials.ServoMovment import ServoMovment
@@ -88,9 +89,8 @@ hip_l = leg2.search_by_name("hip2")[0]
 hip_bone = GameObject(position=Vector3(0, 14, 1), size=Vector3(.5, .5, 2), name="hip_bone").add_component(BoxCollider(), Rigidbody(mass=0.10), FixedJoint(hip_l), FixedJoint(hip2))
 
 config = Config(
-        obs_dim=286,
+        obs_dim=29,
         action_dim_continuous=10,
-
         rollout_steps = 10000,
         device="cpu",
         max_steps=1000,
@@ -105,7 +105,6 @@ scene = [floor, wall1, wall2, wall3, wall4, goal, cam]
 legs = GameObject(size=Vector3(), children=[leg1, leg2, hip_bone])
 
 legs.add_component(MoveToGoal(goal))
-# legs.add_component(ServoMovment(servo1))
 
 
 Core.run(scene + [legs], tick=1/240, Render=True, scriptRefreshRate=1/20, speed=1)
