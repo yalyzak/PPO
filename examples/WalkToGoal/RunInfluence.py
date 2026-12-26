@@ -1,7 +1,7 @@
 from bereshit.addons.PPO import Config, Academy
 from bereshit import GameObject, Vector3, Core, Camera, BoxCollider, Rigidbody, FixedJoint
 from bereshit.addons.essentials import FPS_cam, CamController, Servo
-from bereshit.addons.essentials.pca9685 import pca9685
+# from bereshit.addons.essentials.pca9685 import pca9685
 from bereshit.addons.PPO.essentials import Goal, Wall
 from MoveToGoal import MoveToGoal
 from bereshit.addons.PPO.essentials.ServoMovment import ServoMovment
