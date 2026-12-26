@@ -31,21 +31,21 @@ feet = GameObject(size=Vector3(2.6, 0.5, 1.2), position=Vector3(-.5, 0, -0.3), n
 
 mount = GameObject(position=Vector3(0, 1, 0), size=Vector3(.5, .5, .5), name="mount").add_component(BoxCollider(), Rigidbody(mass=0.10), FixedJoint(feet))
 
-servo1 = GameObject(position=Vector3(0, 2, 0), size=Vector3(.5, .5, .5), name="ankle1").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(mount, Vector3(0,0,1), max, min, speed, torque))
+servo1 = GameObject(position=Vector3(0, 2, 0), size=Vector3(.5, .5, .5), name="ankle1").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(mount, Vector3(0,0,1), max, min, speed, torque, direction=-1))
 
-servo2 = GameObject(position=Vector3(0, 3, 0), size=Vector3(.5, .5, .5), name="ankle2").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(servo1,Vector3(1, 0,0), max, min, speed, torque))
+servo2 = GameObject(position=Vector3(0, 3, 0), size=Vector3(.5, .5, .5), name="ankle2").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(servo1,Vector3(1, 0,0), max, min, speed, torque, direction=-1))
 
 calf = GameObject(position=Vector3(0, 5, 0), size=Vector3(.5, 3, .5)).add_component(BoxCollider(), Rigidbody(mass=0.10), FixedJoint(servo2))
 
 mount2 = GameObject(position=Vector3(0, 7, 0), size=Vector3(.5, .5, .5)).add_component(BoxCollider(), Rigidbody(mass=0.10), FixedJoint(calf))
 
-knee = GameObject(position=Vector3(0, 8, 0), size=Vector3(.5, .5, .5), name="knee").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(mount2, Vector3(0, 0,1), max, min, speed, torque))
+knee = GameObject(position=Vector3(0, 8, 0), size=Vector3(.5, .5, .5), name="knee").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(mount2, Vector3(0, 0,1), max, min, speed, torque, direction=-1))
 
 thigh = GameObject(position=Vector3(0, 10, 0), size=Vector3(.5, 3, .5)).add_component(BoxCollider(), Rigidbody(mass=0.10), FixedJoint(knee))
 
-hip1 = GameObject(position=Vector3(0, 12, 0), size=Vector3(.5, .5, .5), name="hip1").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(thigh,Vector3(0, 0, 1), max, min, speed, torque))
+hip1 = GameObject(position=Vector3(0, 12, 0), size=Vector3(.5, .5, .5), name="hip1").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(thigh,Vector3(0, 0, 1), max, min, speed, torque, direction=-1))
 
-hip2 = GameObject(position=Vector3(0, 13, 0), size=Vector3(.5, .5, .5), name="hip2").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(hip1,Vector3(1, 0, 0), max, min, speed, torque))
+hip2 = GameObject(position=Vector3(0, 13, 0), size=Vector3(.5, .5, .5), name="hip2").add_component(BoxCollider(), Rigidbody(mass=0.10), Servo(hip1,Vector3(1, 0, 0), max, min, speed, torque, direction=-1))
 
 leg1 = GameObject(size=Vector3(), children=[feet, mount, servo1, servo2, calf, mount2, knee, thigh, hip1, hip2])
 
@@ -73,6 +73,7 @@ hip22 = GameObject(position=Vector3(0, 13, 0), size=Vector3(.5, .5, .5), name="h
 
 leg2 = GameObject(size=Vector3(), children=[feet2, mount_2, servo12, servo22, calf2, mount22, knee2, thigh2, hip12, hip22])
 
+
 feet2 = leg2.search_by_name("feet")[0]
 
 mount2 = leg2.search_by_name("mount")[0]
@@ -93,18 +94,18 @@ config = Config(
         action_dim_continuous=10,
         rollout_steps = 10000,
         device="cpu",
-        max_steps=1000,
-        best_model_path="model.pt",
+        max_steps=200,
+        best_model_path="model2.pt",
 )
 
 Academy.setup_trainer(config)
 Academy.load_model(model="model.pt")
 
-scene = [floor, wall1, wall2, wall3, wall4, goal, cam]
+scene = [floor, wall1, wall2, wall3, wall4, goal]
 
 legs = GameObject(size=Vector3(), children=[leg1, leg2, hip_bone])
 
 legs.add_component(MoveToGoal(goal))
 
 
-Core.run(scene + [legs], tick=1/240, Render=True, scriptRefreshRate=1/20, speed=1)
+Core.run(scene + [legs, cam], tick=1/240, Render=True, scriptRefreshRate=1/20)
